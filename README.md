@@ -202,6 +202,12 @@ Still deciding on a style? Below, you’ll find detailed descriptions, suggested
 
 <!-- project-sponsor:end -->
 
+## Cloud-first setup: Codex + Codespaces + Actions
+
+This fork includes an optional cloud workflow. Open the repository in **GitHub Codespaces** for interactive development, use **Codex** to direct and build the project, or run the **Cloud Render** GitHub Actions workflow to validate/render a prepared Code Engine project and download the MP4 artifact.
+
+See the [cloud setup guide](docs/cloud-codex-codespaces.md). The generic Actions renderer currently supports B1–B4, B6 and B8; B5/B7 and Model Engine keep their dedicated production requirements.
+
 <a id="quick-start"></a>
 
 ## 🧭 Get started
