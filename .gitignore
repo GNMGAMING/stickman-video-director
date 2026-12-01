@@ -6,3 +6,6 @@ node_modules/
 __pycache__/
 *.pyc
 autopilot-work/
+
+# Generated Code Engine output
+projects/**/output/
