@@ -39,7 +39,7 @@ jobs:
           PROJECT_PATH: ${{ inputs.project_path }}
         run: |
           set -euo pipefail
-          if [[ "$PROJECT_PATH" == /* || "$PROJECT_PATH" == ".." || "$PROJECT_PATH" == "../"* || "$PROJECT_PATH" == *"/../"* || "$PROJECT_PATH" == *"/.." || "$PROJECT_PATH" == *$'\\n'* ]]; then
+          if [[ "$PROJECT_PATH" == /* || "$PROJECT_PATH" == ".." || "$PROJECT_PATH" == "../"* || "$PROJECT_PATH" == *"/../"* || "$PROJECT_PATH" == *"/.." ]]; then
             echo "project_path must be a safe repository-relative directory" >&2
             exit 1
           fi
