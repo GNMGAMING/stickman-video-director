@@ -41,7 +41,72 @@ jobs:
           PROJECT_PATH: ${{ inputs.project_path }}
         run: |
           set -euo pipefail
-          if [[ "$PROJECT_PATH" = /* || "$PROJECT_PATH" == *..* || "$PROJECT_PATH" == *$'\n'* ]]; then
+          case "$PROJECT_PATH" in
+            ""|/*|..|../*|*/../*|*/..|*
+            echo "project_path must be a safe repository-relative directory" >&2
+            exit 1
+            ;;
+          esac
+          if [[ ! -f "$PROJECT_PATH/project.json" ]]; then
+            echo "No project.json found at $PROJECT_PATH/project.json" >&2
+            exit 1
+          fi
+          echo "path=$PROJECT_PATH" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: skills/directing-stickman-videos/package-lock.json
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: skills/directing-stickman-videos/scripts/requirements-cloud.txt
+
+      - name: Install system renderer dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-core fonts-noto-cjk
+          ffmpeg -version
+          ffprobe -version
+
+      - name: Install Node dependencies
+        run: npm ci --prefix skills/directing-stickman-videos
+
+      - name: Install Python dependencies
+        run: python -m pip install -r skills/directing-stickman-videos/scripts/requirements-cloud.txt
+
+      - name: Run runtime tests
+        run: npm test --prefix skills/directing-stickman-videos
+
+      - name: Check renderer environment
+        run: node skills/directing-stickman-videos/scripts/autopilot.mjs doctor
+
+      - name: Validate project
+        if: inputs.action == 'validate'
+        env:
+          PROJECT_PATH: ${{ steps.project.outputs.path }}
+        run: node skills/directing-stickman-videos/scripts/autopilot.mjs validate "$PROJECT_PATH/project.json"
+
+      - name: Render project
+        if: inputs.action == 'render'
+        env:
+          PROJECT_PATH: ${{ steps.project.outputs.path }}
+        run: node skills/directing-stickman-videos/scripts/autopilot.mjs render "$PROJECT_PATH/project.json"
+
+      - name: Upload rendered output
+        if: always() && inputs.action == 'render' && hashFiles(format('{0}/output/**', steps.project.outputs.path)) != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: stickman-video-output
+          path: ${{ steps.project.outputs.path }}/output/
+          if-no-files-found: error
+          retention-days: 14
+\n'*)
             echo "project_path must be a safe repository-relative directory" >&2
             exit 1
           fi
