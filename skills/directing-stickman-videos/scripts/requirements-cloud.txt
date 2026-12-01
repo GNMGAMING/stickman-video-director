@@ -1,0 +1,7 @@
+# Shared cloud environment dependencies for the installed Code Engine routes.
+# B8 uses the pinned renderer versions below.
+Pillow==11.3.0
+numpy==2.0.2
+scipy==1.13.1
+# B6 uses OpenCV for its Python paint/compositing pipeline.
+opencv-python-headless==4.10.0.84
